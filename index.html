@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Attendance Monitoring System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">Smart<span>Attendance</span> AI</div>
+        </a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link active">Home</a>
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/predict" class="nav-link">Predict</a>
+            <a href="/history" class="nav-link">History</a>
+            <a href="/teacher-login" class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">Portal Login</a>
+        </div>
+    </nav>
+
+    <!-- Hero / Main Landing Section -->
+    <div class="hero-wrapper">
+        <div class="hero-card">
+            <div class="hero-badge">
+                <span>🤖 Powered by Machine Learning & Predictive Analytics</span>
+            </div>
+
+            <h1 class="hero-title">Intelligent Student Attendance<br>Monitoring & Risk Detection</h1>
+
+            <p class="hero-subtitle">
+                Accurately forecast student attendance tiers, detect absenteeism patterns before they occur, 
+                and receive automated pedagogical recommendations to improve student retention.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/predict" class="btn btn-primary btn-lg">
+                    <span>⚡ Run AI Prediction</span>
+                </a>
+                <a href="/dashboard" class="btn btn-secondary btn-lg">
+                    <span>📊 View Live Dashboard</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Role Portals Grid -->
+        <div class="role-grid">
+            <!-- Teacher Portal Card -->
+            <div class="role-card">
+                <div>
+                    <div class="role-icon">👨‍🏫</div>
+                    <h3 class="role-title">Faculty & Teachers</h3>
+                    <p class="role-desc">
+                        Manage classroom attendance, execute batch AI predictions, and inspect student risk indicators.
+                    </p>
+                </div>
+                <a href="/teacher-login" class="btn btn-secondary btn-block">Faculty Portal →</a>
+            </div>
+
+            <!-- Student Portal Card -->
+            <div class="role-card">
+                <div>
+                    <div class="role-icon">🎓</div>
+                    <h3 class="role-title">Students & Parents</h3>
+                    <p class="role-desc">
+                        Track personal attendance compliance, examine forecasts, and stay informed on performance goals.
+                    </p>
+                </div>
+                <a href="/student-login" class="btn btn-secondary btn-block">Student Portal →</a>
+            </div>
+
+            <!-- Administrative Analytics Card -->
+            <div class="role-card">
+                <div>
+                    <div class="role-icon">📈</div>
+                    <h3 class="role-title">Executive Dashboard</h3>
+                    <p class="role-desc">
+                        Aggregated district statistics, high-medium-low distribution charts, and real-time reporting logs.
+                    </p>
+                </div>
+                <a href="/dashboard" class="btn btn-primary btn-block">Open Analytics →</a>
+            </div>
+        </div>
+
+        <!-- Core Features -->
+        <div class="features-section">
+            <div class="section-header">
+                <h2 class="section-title">Key Capabilities</h2>
+                <p>Enterprise-grade intelligence for modern academic administration</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-box">
+                    <h4>🎯 High Precision Classification</h4>
+                    <p>Machine learning classification trained on multi-district historical enrollment datasets.</p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>💡 Actionable Recommendations</h4>
+                    <p>Instant tailored administrative guidance generated based on risk score categories.</p>
+                </div>
+
+                <div class="feature-box">
+                    <h4>📥 One-Click CSV Export</h4>
+                    <p>Export all prediction logs, school codes, and confidence statistics seamlessly for reporting.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        AI-Based Smart Attendance Monitoring System &bull; Active Academic Year {{ current_year }}
+    </footer>
+
+</body>
+</html>

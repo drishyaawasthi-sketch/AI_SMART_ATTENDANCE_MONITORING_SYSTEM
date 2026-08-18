@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - AI Smart Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">Smart<span>Attendance</span> AI</div>
+        </a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/predict" class="nav-link">Predict</a>
+            <a href="/history" class="nav-link">History</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="auth-wrapper">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="role-icon" style="margin: 0 auto 1rem auto; background: var(--success-bg); color: var(--success-accent);">🎓</div>
+                    <h2>Student Portal Login</h2>
+                    <p>Enter your student account to check attendance forecasts</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="/student-login">
+                    <div class="form-group">
+                        <label for="email">Student / Guardian Email</label>
+                        <input type="email" id="email" name="email" class="form-control" 
+                               placeholder="student@school.edu" required value="student@school.edu">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-control" 
+                               placeholder="••••••••" required value="student123">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;">
+                        Sign In to Student Portal
+                    </button>
+                </form>
+
+                <div class="demo-credentials">
+                    <strong>Demo Credentials Pre-filled:</strong><br>
+                    Email: <code>student@school.edu</code> &bull; Pass: <code>student123</code>
+                </div>
+
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <a href="/teacher-login" style="font-size: 0.875rem; color: var(--slate-500);">
+                        Switch to Faculty Portal &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        AI-Based Smart Attendance Monitoring System &bull; Secure Authentication
+    </footer>
+
+</body>
+</html>

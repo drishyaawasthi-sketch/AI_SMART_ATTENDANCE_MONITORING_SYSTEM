@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result - AI Smart Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">Smart<span>Attendance</span> AI</div>
+        </a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/predict" class="nav-link">Predict</a>
+            <a href="/history" class="nav-link">History</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="result-card">
+            <!-- Header & Badge -->
+            <div class="result-header">
+                <p style="font-size: 0.85rem; text-transform: uppercase; font-weight: 700; color: var(--slate-400); letter-spacing: 0.05em;">
+                    Inference Output Report
+                </p>
+                <h1 style="font-size: 2rem; margin-top: 0.25rem;">Attendance Classification Result</h1>
+
+                <div>
+                    {% if prediction == 'High' %}
+                        <div class="category-banner cat-high">
+                            <span>🟢</span> High Attendance Tier
+                        </div>
+                    {% elif prediction == 'Medium' %}
+                        <div class="category-banner cat-medium">
+                            <span>🟡</span> Medium Attendance Tier
+                        </div>
+                    {% else %}
+                        <div class="category-banner cat-low">
+                            <span>🔴</span> Low Attendance / At-Risk Tier
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Metric Summary Grid -->
+            <div class="result-metrics">
+                <div class="metric-pill">
+                    <div class="label">School Identifier</div>
+                    <div class="val">{{ school }}</div>
+                </div>
+
+                <div class="metric-pill">
+                    <div class="label">Students Enrolled</div>
+                    <div class="val">{{ enrolled }}</div>
+                </div>
+
+                <div class="metric-pill">
+                    <div class="label">Students Released</div>
+                    <div class="val">{{ released }}</div>
+                </div>
+
+                <div class="metric-pill">
+                    <div class="label">Calculated Present %</div>
+                    <div class="val" style="color: var(--primary-700);">{{ attendance_pct }}%</div>
+                </div>
+
+                <div class="metric-pill">
+                    <div class="label">Model Confidence</div>
+                    <div class="val" style="color: var(--success-text);">{{ confidence }}%</div>
+                </div>
+
+                <div class="metric-pill">
+                    <div class="label">Target Date</div>
+                    <div class="val" style="font-size: 1rem;">{{ year }}-{{ '%02d' % month }}-{{ '%02d' % day }}</div>
+                </div>
+            </div>
+
+            <!-- Actionable Recommendations Box -->
+            <div class="recommendation-box">
+                <h4>📋 Administrative Recommendation</h4>
+                <p>{{ recommendation }}</p>
+            </div>
+
+            <!-- Action Steps Checklist -->
+            <div style="background: #ffffff; border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem;">
+                <h4 style="font-size: 1rem; margin-bottom: 0.75rem; color: var(--slate-800);">Recommended Next Steps:</h4>
+                <ul style="padding-left: 1.25rem; font-size: 0.925rem; color: var(--slate-600); line-height: 1.8;">
+                    {% if prediction == 'High' %}
+                        <li>Acknowledge high student engagement in school bulletin.</li>
+                        <li>Log record to institutional compliance archive.</li>
+                        <li>Maintain standard daily roll-call protocols.</li>
+                    {% elif prediction == 'Medium' %}
+                        <li>Issue automated notification reminders to student guardians.</li>
+                        <li>Check if specific grades or departments exhibit heightened absenteeism.</li>
+                        <li>Schedule a mid-week attendance verification checkpoint.</li>
+                    {% else %}
+                        <li><strong>High Priority:</strong> Convene immediate meeting with attendance counselors.</li>
+                        <li>Initiate direct outreach to families of absent students.</li>
+                        <li>Review transportation issues, seasonal weather disruptions, or health notices.</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Action Navigation Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="/predict" class="btn btn-primary btn-lg">
+                    <span>⚡ Run Another Prediction</span>
+                </a>
+                <a href="/history" class="btn btn-secondary btn-lg">
+                    <span>📑 View History Log</span>
+                </a>
+                <a href="/dashboard" class="btn btn-secondary btn-lg">
+                    <span>📊 Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        AI-Based Smart Attendance Monitoring System &bull; Prediction Diagnostics
+    </footer>
+
+</body>
+</html>

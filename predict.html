@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Run Attendance Prediction - AI Smart Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">Smart<span>Attendance</span> AI</div>
+        </a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/predict" class="nav-link active">Predict</a>
+            <a href="/history" class="nav-link">History</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="form-layout">
+            <!-- Prediction Form Card -->
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>AI Attendance Predictor</h2>
+                    <p>Enter school enrollment parameters to forecast attendance tier and risk factors.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="/predict" id="predictionForm">
+                    <!-- School Selection -->
+                    <div class="form-group">
+                        <label for="school">School DBN Identifier</label>
+                        <select name="school" id="school" class="form-control" required>
+                            <option value="">-- Select School District Code --</option>
+                            {% for school in school_codes %}
+                                <option value="{{ school }}" {% if loop.first %}selected{% endif %}>{{ school }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Enrolled & Released Row -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="enrolled">Enrolled Students</label>
+                            <input type="number" id="enrolled" name="enrolled" class="form-control" 
+                                   placeholder="e.g. 450" min="1" max="10000" value="420" required oninput="updateLiveRatio()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="released">Released / Absent</label>
+                            <input type="number" id="released" name="released" class="form-control" 
+                                   placeholder="e.g. 35" min="0" max="10000" value="38" required oninput="updateLiveRatio()">
+                        </div>
+                    </div>
+
+                    <!-- Date Breakdown Row -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="year">Academic Year</label>
+                            <input type="number" id="year" name="year" class="form-control" 
+                                   value="{{ current_year }}" min="2020" max="2035" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="month">Month (1-12)</label>
+                            <input type="number" id="month" name="month" class="form-control" 
+                                   value="{{ current_month }}" min="1" max="12" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="day">Day (1-31)</label>
+                            <input type="number" id="day" name="day" class="form-control" 
+                                   value="{{ current_day }}" min="1" max="31" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-block btn-lg" style="margin-top: 1rem;">
+                        ⚡ Generate AI Forecast & Insights
+                    </button>
+                </form>
+            </div>
+
+            <!-- Side Helper / Guidelines & Presets -->
+            <div>
+                <div class="info-card">
+                    <h3 style="font-size: 1.15rem; margin-bottom: 1rem; color: var(--slate-800);">Quick Presets</h3>
+                    <p style="font-size: 0.875rem; margin-bottom: 1rem;">Test sample enrollment scenarios instantly:</p>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                        <button type="button" class="btn btn-secondary" style="font-size: 0.85rem; justify-content: flex-start;" onclick="loadPreset(450, 25)">
+                            🟢 Preset: High Attendance (94.4%)
+                        </button>
+                        <button type="button" class="btn btn-secondary" style="font-size: 0.85rem; justify-content: flex-start;" onclick="loadPreset(450, 75)">
+                            🟡 Preset: Medium Attendance (83.3%)
+                        </button>
+                        <button type="button" class="btn btn-secondary" style="font-size: 0.85rem; justify-content: flex-start;" onclick="loadPreset(450, 130)">
+                            🔴 Preset: Low Attendance (71.1%)
+                        </button>
+                    </div>
+
+                    <!-- Live Ratio Calculation Box -->
+                    <div class="ratio-box">
+                        <div style="font-size: 0.8rem; color: var(--slate-500); text-transform: uppercase; font-weight: 600;">
+                            Estimated Present Rate
+                        </div>
+                        <div class="ratio-val" id="liveRatioDisplay">91.0%</div>
+                        <div style="font-size: 0.8rem; color: var(--slate-500);" id="liveEstimateText">
+                            Estimated: High Attendance Tier
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card" style="margin-top: 1.25rem;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--slate-800);">Classification Scale</h3>
+                    <div class="info-item">
+                        <div class="info-bullet" style="background: var(--success-bg); color: var(--success-text);">✓</div>
+                        <div style="font-size: 0.875rem;">
+                            <strong>High (≥90%):</strong> Target benchmark standard.
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-bullet" style="background: var(--warning-bg); color: var(--warning-text);">!</div>
+                        <div style="font-size: 0.875rem;">
+                            <strong>Medium (75–89%):</strong> Warning tier, monitor trend.
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-bullet" style="background: var(--danger-bg); color: var(--danger-text);">✕</div>
+                        <div style="font-size: 0.875rem;">
+                            <strong>Low (&lt;75%):</strong> Critical risk, intervention needed.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live calculation script -->
+    <script>
+        function updateLiveRatio() {
+            const enrolled = parseFloat(document.getElementById('enrolled').value) || 0;
+            const released = parseFloat(document.getElementById('released').value) || 0;
+            const ratioDisplay = document.getElementById('liveRatioDisplay');
+            const estimateText = document.getElementById('liveEstimateText');
+
+            if (enrolled <= 0) {
+                ratioDisplay.innerText = "0.0%";
+                estimateText.innerText = "Enter valid enrollment";
+                return;
+            }
+
+            const present = Math.max(0, enrolled - released);
+            const pct = ((present / enrolled) * 100).toFixed(1);
+            ratioDisplay.innerText = pct + "%";
+
+            if (pct >= 88.0) {
+                estimateText.innerText = "Estimated: High Attendance Tier";
+                estimateText.style.color = "var(--success-accent)";
+            } else if (pct >= 74.0) {
+                estimateText.innerText = "Estimated: Medium Attendance Tier";
+                estimateText.style.color = "var(--warning-accent)";
+            } else {
+                estimateText.innerText = "Estimated: Low Attendance Tier (At-Risk)";
+                estimateText.style.color = "var(--danger-accent)";
+            }
+        }
+
+        function loadPreset(enrolled, released) {
+            document.getElementById('enrolled').value = enrolled;
+            document.getElementById('released').value = released;
+            updateLiveRatio();
+        }
+
+        document.addEventListener('DOMContentLoaded', updateLiveRatio);
+    </script>
+
+    <!-- Footer -->
+    <footer class="footer">
+        AI-Based Smart Attendance Monitoring System &bull; Inference Engine
+    </footer>
+
+</body>
+</html>

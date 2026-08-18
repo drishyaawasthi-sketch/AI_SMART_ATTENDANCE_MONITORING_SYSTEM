@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History - AI Smart Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">Smart<span>Attendance</span> AI</div>
+        </a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/predict" class="nav-link">Predict</a>
+            <a href="/history" class="nav-link active">History</a>
+            <a href="/export_csv" class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">📥 Export CSV</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>Historical Attendance Predictions</h1>
+                <p>Complete archive of recorded AI classifications, enrollment counts, and confidence scores.</p>
+            </div>
+            <div>
+                <a href="/export_csv" class="btn btn-secondary">
+                    <span>📥 Download CSV Archive</span>
+                </a>
+                <a href="/predict" class="btn btn-primary">
+                    <span>+ New Prediction</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-card">
+            <div class="table-toolbar">
+                <input type="text" id="searchInput" class="search-input" 
+                       placeholder="🔍 Search by School DBN or Date..." onkeyup="filterHistory()">
+
+                <div class="filter-pills">
+                    <button type="button" class="filter-btn active" onclick="setCategoryFilter('ALL', this)">All Records</button>
+                    <button type="button" class="filter-btn" onclick="setCategoryFilter('HIGH', this)">🟢 High</button>
+                    <button type="button" class="filter-btn" onclick="setCategoryFilter('MEDIUM', this)">🟡 Medium</button>
+                    <button type="button" class="filter-btn" onclick="setCategoryFilter('LOW', this)">🔴 Low</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>School DBN</th>
+                            <th>Enrolled</th>
+                            <th>Released</th>
+                            <th>Date (YYYY-MM-DD)</th>
+                            <th>Category</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        {% if records %}
+                            {% for row in records %}
+                            <tr class="history-row" data-category="{{ row[6]|upper }}">
+                                <td style="color: var(--slate-400); font-size: 0.85rem;">{{ loop.index }}</td>
+                                <td><strong>{{ row[0] }}</strong></td>
+                                <td>{{ row[1] }}</td>
+                                <td>{{ row[2] }}</td>
+                                <td>{{ row[3] }}-{{ '%02d' % row[4] }}-{{ '%02d' % row[5] }}</td>
+                                <td>
+                                    {% if row[6] == 'High' %}
+                                        <span class="badge badge-high">● High Attendance</span>
+                                    {% elif row[6] == 'Medium' %}
+                                        <span class="badge badge-medium">● Medium Attendance</span>
+                                    {% else %}
+                                        <span class="badge badge-low">● Low Attendance</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ row[7] }}%</strong></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr id="emptyRow">
+                                <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--slate-500);">
+                                    No predictions logged in the database. <a href="/predict">Run your first prediction now</a>.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="padding: 1rem 1.5rem; background: var(--slate-50); border-top: 1px solid var(--slate-200); font-size: 0.85rem; color: var(--slate-600); display: flex; justify-content: space-between;">
+                <span id="recordCountDisplay">Showing {{ records|length }} total records</span>
+                <span>Sorted by most recent</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client-side Search & Category Filtering Script -->
+    <script>
+        let currentCategory = 'ALL';
+
+        function setCategoryFilter(category, buttonEl) {
+            currentCategory = category;
+            
+            // Update active pill styling
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            buttonEl.classList.add('active');
+
+            filterHistory();
+        }
+
+        function filterHistory() {
+            const query = document.getElementById('searchInput').value.trim().toUpperCase();
+            const rows = document.querySelectorAll('.history-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const text = row.innerText.toUpperCase();
+                const rowCategory = row.getAttribute('data-category') || '';
+
+                const matchesQuery = query === '' || text.indexOf(query) > -1;
+                const matchesCategory = currentCategory === 'ALL' || rowCategory === currentCategory;
+
+                if (matchesQuery && matchesCategory) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            document.getElementById('recordCountDisplay').innerText = `Showing ${visibleCount} matching records`;
+        }
+    </script>
+
+    <!-- Footer -->
+    <footer class="footer">
+        AI-Based Smart Attendance Monitoring System &bull; Historical Records & Auditing
+    </footer>
+
+</body>
+</html>

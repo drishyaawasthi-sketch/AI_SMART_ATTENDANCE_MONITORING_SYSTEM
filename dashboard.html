@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - AI Smart Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">Smart<span>Attendance</span> AI</div>
+        </a>
+
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/dashboard" class="nav-link active">Dashboard</a>
+            <a href="/predict" class="nav-link">Predict</a>
+            <a href="/history" class="nav-link">History</a>
+            <a href="/predict" class="nav-cta">+ New Prediction</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>Executive Analytics Dashboard</h1>
+                <p>Real-time attendance predictions, risk categorizations, and district trends.</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="/export_csv" class="btn btn-secondary">
+                    <span>📥 Export CSV</span>
+                </a>
+                <a href="/predict" class="btn btn-primary">
+                    <span>⚡ Run AI Prediction</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 4 KPI Metrics Grid -->
+        <div class="metrics-grid">
+            <!-- Total Predictions -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Total Predictions</span>
+                    <div class="stat-icon icon-blue">📊</div>
+                </div>
+                <div class="stat-value">{{ stats.predictions }}</div>
+                <div class="stat-footer">
+                    <span>Across <strong>{{ stats.total_schools }}</strong> distinct schools</span>
+                </div>
+            </div>
+
+            <!-- High Attendance -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">High Attendance (≥90%)</span>
+                    <div class="stat-icon icon-green">🟢</div>
+                </div>
+                <div class="stat-value" style="color: var(--success-accent);">{{ stats.high_count }}</div>
+                <div class="stat-footer">
+                    <span><strong>{{ stats.high_pct }}%</strong> of all logged records</span>
+                </div>
+            </div>
+
+            <!-- Moderate / Medium Attendance -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Medium Attendance (75-89%)</span>
+                    <div class="stat-icon icon-yellow">🟡</div>
+                </div>
+                <div class="stat-value" style="color: var(--warning-accent);">{{ stats.medium_count }}</div>
+                <div class="stat-footer">
+                    <span><strong>{{ stats.medium_pct }}%</strong> monitoring advisory</span>
+                </div>
+            </div>
+
+            <!-- At-Risk / Low Attendance -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">At-Risk / Low (&lt;75%)</span>
+                    <div class="stat-icon icon-red">🔴</div>
+                </div>
+                <div class="stat-value" style="color: var(--danger-accent);">{{ stats.low_count }}</div>
+                <div class="stat-footer">
+                    <span><strong>{{ stats.low_pct }}%</strong> critical interventions</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <!-- Donut Chart: Risk Distribution -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Attendance Risk Breakdown</h3>
+                    <span style="font-size: 0.8rem; color: var(--slate-500);">Distribution by Tier</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="distributionDonutChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Bar Chart: Volume Counts -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Prediction Volume by Category</h3>
+                    <span style="font-size: 0.8rem; color: var(--slate-500);">Record Counts</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="volumeBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Feed Table -->
+        <div class="table-card" style="margin-top: 1.5rem;">
+            <div class="table-toolbar">
+                <div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.15rem;">Recent Prediction Activity</h3>
+                    <p style="font-size: 0.85rem; margin: 0;">Latest inferences saved to system database</p>
+                </div>
+                <a href="/history" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                    View Full History &rarr;
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>School DBN</th>
+                            <th>Enrolled</th>
+                            <th>Released</th>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recent %}
+                            {% for row in recent %}
+                            <tr>
+                                <td><strong>{{ row[0] }}</strong></td>
+                                <td>{{ row[1] }}</td>
+                                <td>{{ row[2] }}</td>
+                                <td>{{ row[3] }}-{{ '%02d' % row[4] }}-{{ '%02d' % row[5] }}</td>
+                                <td>
+                                    {% if row[6] == 'High' %}
+                                        <span class="badge badge-high">● High Attendance</span>
+                                    {% elif row[6] == 'Medium' %}
+                                        <span class="badge badge-medium">● Medium Attendance</span>
+                                    {% else %}
+                                        <span class="badge badge-low">● Low Attendance</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ row[7] }}%</strong></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2rem; color: var(--slate-500);">
+                                    No predictions recorded yet. <a href="/predict">Run your first prediction</a>!
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Visualization Scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const highCount = {{ distribution["High"] }};
+            const medCount = {{ distribution["Medium"] }};
+            const lowCount = {{ distribution["Low"] }};
+
+            // Donut Chart
+            const donutCtx = document.getElementById('distributionDonutChart').getContext('2d');
+            new Chart(donutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Attendance', 'Medium Attendance', 'Low / At-Risk'],
+                    datasets: [{
+                        data: [highCount, medCount, lowCount],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 15,
+                                font: { family: 'Inter', size: 12 }
+                            }
+                        }
+                    },
+                    cutout: '68%'
+                }
+            });
+
+            // Bar Chart
+            const barCtx = document.getElementById('volumeBarChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['High', 'Medium', 'Low'],
+                    datasets: [{
+                        label: 'Predictions',
+                        data: [highCount, medCount, lowCount],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0, font: { family: 'Inter' } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', weight: '600' } }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+    <!-- Footer -->
+    <footer class="footer">
+        AI-Based Smart Attendance Monitoring System &bull; Executive Analytics Console
+    </footer>
+
+</body>
+</html>
